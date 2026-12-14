@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1f6feb">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Meu Personal Trainer</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f2f4f7;color:#1c2430;font-size:16px}
+header{background:#1f6feb;color:#fff;padding:16px;text-align:center;font-size:20px;font-weight:bold}
+nav{display:flex;background:#fff;border-bottom:1px solid #d0d7de;position:sticky;top:0;z-index:5}
+nav button{flex:1;padding:16px 4px;border:0;background:#fff;font-size:16px;color:#555}
+nav button.on{color:#1f6feb;border-bottom:3px solid #1f6feb;font-weight:bold}
+main{padding:14px;max-width:700px;margin:auto}
+.card{background:#fff;border-radius:12px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+label{display:block;margin:12px 0 4px;font-weight:bold;font-size:15px}
+input,select{width:100%;padding:12px;font-size:16px;border:1px solid #c5ccd3;border-radius:8px}
+.btn{width:100%;padding:15px;margin-top:14px;background:#1f6feb;color:#fff;border:0;border-radius:10px;font-size:17px;font-weight:bold}
+.btn.sec{background:#57606a}
+.btn.extra{background:#2da44e;margin-top:0}
+h2{margin:6px 0 10px;font-size:19px}
+h3{margin:0 0 6px;font-size:17px;color:#1f6feb}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:10px 4px;border-bottom:1px solid #e5e8ec;text-align:left;vertical-align:top}
+th{font-size:12px;color:#666;text-transform:uppercase}
+td small{font-size:13px;color:#555}
+.ok td{opacity:.5}
+.ok b{text-decoration:line-through}
+.tag{display:inline-block;background:#e7f0ff;color:#1f6feb;border-radius:6px;padding:3px 8px;font-size:13px;margin-right:4px}
+.tag.ex{background:#dafbe1;color:#1a7f37}
+.aviso{background:#fff8e1;border-left:4px solid #f0b400;padding:10px;font-size:14px;border-radius:6px;margin-top:10px}
+.hidden{display:none}
+.chk{width:26px;height:26px;padding:0}
+.vid{display:inline-block;margin-top:6px;padding:7px 10px;background:#e53935;color:#fff;border-radius:6px;font-size:13px;text-decoration:none;font-weight:bold}
+.kg{display:block;margin-top:6px;font-size:14px}
+.kgin{width:78px;padding:6px;font-size:16px;display:inline-block}
+.dias{display:flex;gap:6px;flex-wrap:wrap}
+.dias label{display:flex;align-items:center;gap:6px;font-weight:normal;margin:0;padding:8px 10px;border:1px solid #c5ccd3;border-radius:8px;background:#fff}
+.dias input{width:20px;height:20px;padding:0}
+</style>
+</head>
+<body>
+<header>🏋️ Meu Personal Trainer</header>
+<nav>
+<button id="n1" class="on" onclick="aba(1)">Hoje</button>
+<button id="n2" onclick="aba(2)">Semana</button>
+<button id="n3" onclick="aba(3)">Perfil</button>
+</nav>
+<main>
+<section id="a1">
+<div class="card" id="hojeBox"></div>
+<div class="card" id="extraBox">
+<button class="btn extra" onclick="xAbrir()">+ Treino extra</button>
+<div id="xForm" class="hidden">
+<label>Tipo de treino extra</label>
+<select id="xTipo" onchange="xAtualizar()">
+<option value="grupo">Grupo muscular</option>
+<option value="treino">Repetir um treino do plano</option>
+<option value="cardio">Cardio</option>
+<option value="mobilidade">Mobilidade e alongamento</option>
+</select>
+<div id="xSelBox"><label>Escolha</label><select id="xSel" onchange="xAviso()"></select></div>
+<div id="xMinBox" class="hidden"><label>Duração (minutos)</label><input id="xMin" type="number" inputmode="numeric" min="5" step="5" value="30"></div>
+<label>Data (qualquer dia)</label><input id="xData" type="date" onchange="xAviso()">
+<div id="xAviso" class="aviso hidden"></div>
+<button class="btn" onclick="xAdicionar()">Adicionar treino extra</button>
+<button class="btn sec" onclick="xFechar()">Cancelar</button>
+</div>
+</div>
+<div id="extrasHoje"></div>
+</section>
+<section id="a2" class="hidden"><div id="semanaBox"></div></section>
+<section id="a3" class="hidden">
+<div class="card">
+<h2>Meu perfil</h2>
+<label>Idade (anos)</label><input id="idade" type="number" inputmode="numeric">
+<label>Altura (m)</label><input id="altura" type="number" inputmode="decimal" step="0.01" placeholder="ex.: 1.70">
+<label>Peso (kg)</label><input id="peso" type="number" inputmode="decimal" step="0.1">
+<label>Objetivo</label>
+<select id="obj">
+<option value="forca_massa">Ganhar força e massa muscular</option>
+<option value="massa">Ganhar massa muscular</option>
+<option value="forca">Ganhar força</option>
+<option value="emagrecer">Emagrecer</option>
+</select>
+<label>Dias de treino (escolha de 3 a 5)</label>
+<div class="dias">
+<label><input type="checkbox" id="d1">Seg</label><label><input type="checkbox" id="d2">Ter</label><label><input type="checkbox" id="d3">Qua</label><label><input type="checkbox" id="d4">Qui</label><label><input type="checkbox" id="d5">Sex</label><label><input type="checkbox" id="d6">Sáb</label><label><input type="checkbox" id="d0">Dom</label>
+</div>
+<label>Horas por treino</label><input id="horas" type="number" inputmode="decimal" step="0.5">
+<label>Horário do treino</label><input id="hora" type="time">
+<label>Semana atual do programa (1 a 12)</label><input id="semana" type="number" inputmode="numeric" min="1" max="12">
+<p><small>A semana avança sozinha toda segunda-feira.</small></p>
+<button class="btn" onclick="salvar()">Salvar e gerar treino</button>
+<button class="btn sec" onclick="avancar()">Pular para a próxima semana</button>
+<p id="imc"></p>
+</div>
+<div class="card">
+<h2>Backup dos dados</h2>
+<p><small>Seus dados ficam só neste celular. Exporte um arquivo de vez em quando para não perder nada se limpar o navegador.</small></p>
+<button class="btn sec" onclick="exportar()">Exportar backup</button>
+<button class="btn sec" onclick="document.getElementById('arq').click()">Importar backup</button>
+<input id="arq" type="file" accept="application/json,.json" class="hidden" onchange="importar(this)">
+</div>
+<div class="aviso">Antes de começar, converse com seu médico e faça uma avaliação física, principalmente se tiver mais de 50 anos. Pare o exercício se sentir dor no peito, tontura ou falta de ar.</div>
+</section>
+</main>
+<script>
+var EX={
+peito:[["Supino reto com halteres","Peitoral"],["Supino inclinado na máquina","Peitoral superior"],["Crucifixo na máquina (peck deck)","Peitoral"],["Flexão de braços (apoio no banco)","Peitoral e tríceps"]],
+costas:[["Puxada frontal na polia","Dorsais"],["Remada baixa sentada","Dorsais e romboides"],["Remada máquina articulada","Dorsais"],["Pulldown com corda","Dorsais"]],
+ombro:[["Desenvolvimento com halteres sentado","Deltoides"],["Elevação lateral com halteres","Deltoide lateral"],["Elevação frontal na polia","Deltoide anterior"],["Crucifixo invertido na máquina","Deltoide posterior"]],
+biceps:[["Rosca direta com barra W","Bíceps"],["Rosca martelo com halteres","Bíceps e antebraço"],["Rosca na polia baixa","Bíceps"]],
+triceps:[["Tríceps na polia com corda","Tríceps"],["Tríceps testa com barra W","Tríceps"],["Tríceps banco (mergulho assistido)","Tríceps"]],
+quadriceps:[["Agachamento no Smith ou livre leve","Quadríceps e glúteos"],["Leg press 45°","Quadríceps e glúteos"],["Cadeira extensora","Quadríceps"],["Afundo com halteres","Quadríceps e glúteos"]],
+posterior:[["Mesa flexora","Posterior de coxa"],["Stiff com halteres","Posterior e glúteos"],["Cadeira flexora","Posterior de coxa"],["Elevação pélvica","Glúteos"]],
+panturrilha:[["Panturrilha em pé na máquina","Panturrilha"],["Panturrilha sentado","Sóleo"]],
+abdomen:[["Prancha abdominal","Core"],["Abdominal na máquina","Abdômen"],["Elevação de pernas deitado","Abdômen inferior"],["Abdominal infra no banco","Abdômen inferior"]],
+cardio:[["Esteira caminhada inclinada","Cardio"],["Bicicleta ergométrica","Cardio"],["Elíptico","Cardio"]]};
+var DIVISAO={
+3:[["Treino A: Peito, Ombro e Tríceps",["peito","peito","ombro","ombro","triceps","triceps","abdomen"]],["Treino B: Costas, Bíceps e Posterior",["costas","costas","costas","biceps","biceps","posterior","abdomen"]],["Treino C: Pernas completas",["quadriceps","quadriceps","quadriceps","posterior","posterior","panturrilha","abdomen"]]],
+4:[["Treino A: Peito e Tríceps",["peito","peito","peito","triceps","triceps","abdomen"]],["Treino B: Costas e Bíceps",["costas","costas","costas","biceps","biceps","abdomen"]],["Treino C: Pernas (quadríceps e panturrilha)",["quadriceps","quadriceps","quadriceps","quadriceps","panturrilha","panturrilha"]],["Treino D: Ombros, Posterior e Core",["ombro","ombro","ombro","posterior","posterior","abdomen"]]],
+5:[["Treino A: Peito",["peito","peito","peito","peito","abdomen"]],["Treino B: Costas",["costas","costas","costas","costas","abdomen"]],["Treino C: Pernas",["quadriceps","quadriceps","posterior","posterior","panturrilha"]],["Treino D: Ombros",["ombro","ombro","ombro","ombro","abdomen"]],["Treino E: Braços",["biceps","biceps","triceps","triceps","abdomen"]]]};
+var NOME_DOW=["Domingo","Segunda","Terça","Quarta","Quinta","Sexta","Sábado"];
+var ORDEM=[1,2,3,4,5,6,0];
+var DIAS_PADRAO={3:[1,3,5],4:[2,3,4,5],5:[1,2,3,4,5]};
+var DIA_JS={"Domingo":0,"Segunda":1,"Terça":2,"Quarta":3,"Quinta":4,"Sexta":5,"Sábado":6};
+function diasOrdenados(p){return ORDEM.filter(function(d){return p.diasSem.indexOf(d)>=0;});}
+function nomesDias(p){return diasOrdenados(p).map(function(d){return NOME_DOW[d];});}
+function nDias(){return P.diasSem.length;}
+
+/* ---------- datas ---------- */
+function isoData(d){var m=d.getMonth()+1,x=d.getDate();return d.getFullYear()+"-"+(m<10?"0":"")+m+"-"+(x<10?"0":"")+x;}
+function dataDe(iso){var p=iso.split("-");return new Date(+p[0],+p[1]-1,+p[2]);}
+function dataBr(iso){var p=iso.split("-");return p[2]+"/"+p[1];}
+function segundaDe(d){var diff=(d.getDay()+6)%7;return new Date(d.getFullYear(),d.getMonth(),d.getDate()-diff);}
+function semanaAtual(){var n=Math.round((segundaDe(new Date())-dataDe(P.inicio))/(7*864e5));return (((n%12)+12)%12)+1;}
+function chaveSemana(){return isoData(segundaDe(new Date()));}
+
+/* ---------- plano ---------- */
+function fase(sem,obj){
+var c=((sem-1)%4)+1;
+if(c===4)return{nome:"Semana de recuperação (deload)",series:2,reps:"12",desc:"60 s",carga:"Use 60% da carga normal. Foco em técnica."};
+if(obj==="forca"){var r={1:[4,"6-8","90 s"],2:[4,"5-6","120 s"],3:[5,"4-5","150 s"]}[c];return{nome:"Semana "+c+" do ciclo (força)",series:r[0],reps:r[1],desc:r[2],carga:"Aumente 2 a 5% da carga em relação à semana anterior."};}
+if(obj==="emagrecer"){var e={1:[3,"15","45 s"],2:[3,"15-18","40 s"],3:[4,"12-15","30 s"]}[c];return{nome:"Semana "+c+" do ciclo (emagrecimento)",series:e[0],reps:e[1],desc:e[2],carga:"Carga moderada, sem chegar à falha. Termine com cardio."};}
+var m={1:[3,"10-12","60 s"],2:[4,"8-12","75 s"],3:[4,"6-10","90 s"]}[c];
+return{nome:"Semana "+c+" do ciclo (massa e força)",series:m[0],reps:m[1],desc:m[2],carga:"Quando fizer o máximo de repetições em todas as séries, suba a carga em 2 a 5%."};}
+function gerar(p){
+var dias=DIVISAO[p.diasSem.length],nomes=nomesDias(p),f=fase(p.semana,p.obj),plano=[],variante=(p.semana-1)%2;
+for(var i=0;i<dias.length;i++){
+var cont={},lista=[],grupos=dias[i][1].slice();
+if(p.horas>=1.5){
+var ja={};grupos.forEach(function(g){ja[g]=(ja[g]||0)+1;});
+for(var k=0;k<grupos.length;k++){var g0=grupos[k];if(g0!=="abdomen"&&ja[g0]<EX[g0].length){grupos.push(g0);break;}}}
+grupos.forEach(function(g){
+var op=EX[g],n=cont[g]||0,idx=(n+variante)%op.length;cont[g]=n+1;
+var e=op[idx],ab=(g==="abdomen");
+lista.push({nome:e[0],musculo:e[1],series:ab?3:f.series,reps:ab?(e[0].indexOf("Prancha")>=0?"30-45 s":"15"):f.reps,desc:ab?"45 s":f.desc,video:true,carga:!ab});});
+lista.unshift({nome:"Aquecimento: esteira ou bicicleta leve",musculo:"Geral",series:1,reps:"8 min",desc:"-",video:false});
+if(p.obj==="emagrecer")lista.push({nome:EX.cardio[(i+variante)%3][0],musculo:"Cardio",series:1,reps:"20 min",desc:"-",video:true});
+plano.push({dia:nomes[i],titulo:dias[i][0],itens:lista});}
+return{fase:f,plano:plano};}
+
+/* ---------- dados ---------- */
+function lerJSON(k,pad){try{var v=JSON.parse(localStorage.getItem(k));return v==null?pad:v;}catch(e){return pad;}}
+var P=lerJSON("perfil",{});
+(function(){
+var pad={idade:null,altura:null,peso:null,obj:"forca_massa",horas:1,hora:"10:00",inicio:isoData(segundaDe(new Date()))};
+for(var k in pad){if(P[k]===undefined)P[k]=pad[k];}
+if(!P.diasSem||P.diasSem.length<3||P.diasSem.length>5)P.diasSem=DIAS_PADRAO[P.dias&&DIAS_PADRAO[P.dias]?P.dias:4].slice();
+delete P.dias;delete P.semana;
+Object.defineProperty(P,"semana",{get:semanaAtual,enumerable:false});})();
+var FEITO=lerJSON("feito",{});
+var CARGAS=lerJSON("cargas",{});
+var EXTRAS=lerJSON("extras",[]);
+function gravarPerfil(){localStorage.setItem("perfil",JSON.stringify(P));}
+function salvar(){
+var dias=ORDEM.filter(function(d){return document.getElementById("d"+d).checked;});
+if(dias.length<3||dias.length>5){alert("Escolha de 3 a 5 dias de treino.");return;}
+function num(id){var v=document.getElementById(id).value;return v===""?null:+v;}
+P.idade=num("idade");P.altura=num("altura");P.peso=num("peso");
+P.obj=document.getElementById("obj").value;P.diasSem=dias;P.horas=+document.getElementById("horas").value||1;
+P.hora=document.getElementById("hora").value||"10:00";
+var s=Math.max(1,Math.min(12,+document.getElementById("semana").value||1));
+if(s!==semanaAtual()){var seg=segundaDe(new Date());P.inicio=isoData(new Date(seg.getFullYear(),seg.getMonth(),seg.getDate()-(s-1)*7));}
+gravarPerfil();preencher();desenhar();aba(1);}
+function avancar(){
+var ini=dataDe(P.inicio);P.inicio=isoData(new Date(ini.getFullYear(),ini.getMonth(),ini.getDate()-7));
+gravarPerfil();preencher();desenhar();aba(2);}
+function preencher(){
+["idade","altura","peso","horas","hora"].forEach(function(k){document.getElementById(k).value=P[k]==null?"":P[k];});
+document.getElementById("semana").value=P.semana;
+document.getElementById("obj").value=P.obj;
+ORDEM.forEach(function(d){document.getElementById("d"+d).checked=P.diasSem.indexOf(d)>=0;});
+document.getElementById("imc").innerHTML=(P.peso&&P.altura)?"IMC atual: <b>"+(P.peso/(P.altura*P.altura)).toFixed(1)+"</b>":"";}
+function aba(n){for(var i=1;i<=3;i++){document.getElementById("a"+i).classList.toggle("hidden",i!==n);document.getElementById("n"+i).classList.toggle("on",i===n);}}
+function linkVideo(nome){return "https://www.youtube.com/results?search_query="+encodeURIComponent("como fazer "+nome+" execução correta");}
+function tabela(t,key){
+var h="<table><tr><th></th><th>Exercício</th><th>Séries</th><th>Reps</th><th>Desc.</th></tr>";
+t.itens.forEach(function(e,i){var id=key+"_"+i,ok=FEITO[id]?"ok":"";
+var v=e.video?"<br><a class='vid' target='_blank' rel='noopener' href='"+linkVideo(e.nome)+"'>▶ Ver como fazer</a>":"";
+var c="";
+if(e.carga){var hs=CARGAS[e.nome]||[],u=hs.length?hs[hs.length-1]:null,a=hs.length>1?hs[hs.length-2]:null;
+c="<span class='kg'>Carga: <input class='kgin' type='number' inputmode='decimal' step='0.5' min='0' placeholder='kg' value='"+(u?u.kg:"")+"' data-n='"+encodeURIComponent(e.nome)+"' onchange='salvarCarga(this)'> kg"+(a?" <small>(antes "+a.kg+" kg)</small>":"")+"</span>";}
+h+="<tr class='"+ok+"'><td><input class='chk' type='checkbox' "+(FEITO[id]?"checked":"")+" onchange=\"marcar('"+id+"',this.checked)\"></td><td><b>"+e.nome+"</b><br><small>"+e.musculo+"</small>"+c+v+"</td><td>"+e.series+"</td><td>"+e.reps+"</td><td>"+e.desc+"</td></tr>";});
+return h+"</table>";}
+function marcar(id,v){if(v)FEITO[id]=1;else delete FEITO[id];localStorage.setItem("feito",JSON.stringify(FEITO));desenhar();}
+function salvarCarga(el){
+var nome=decodeURIComponent(el.getAttribute("data-n")),v=el.value;
+if(v===""||isNaN(+v))return;
+var hs=CARGAS[nome]||[],hoje=isoData(new Date());
+if(hs.length&&hs[hs.length-1].d===hoje)hs[hs.length-1].kg=+v;
+else if(!hs.length||hs[hs.length-1].kg!==+v)hs.push({kg:+v,d:hoje});
+CARGAS[nome]=hs.slice(-30);localStorage.setItem("cargas",JSON.stringify(CARGAS));}
+
+/* ---------- backup ---------- */
+function exportar(){
+var o={versao:1,perfil:P,feito:FEITO,extras:EXTRAS,cargas:CARGAS};
+var b=new Blob([JSON.stringify(o)],{type:"application/json"}),a=document.createElement("a");
+a.href=URL.createObjectURL(b);a.download="personal-trainer-backup-"+isoData(new Date())+".json";
+document.body.appendChild(a);a.click();a.remove();}
+function importar(inp){
+var f=inp.files[0];if(!f)return;
+var r=new FileReader();
+r.onload=function(){
+try{var o=JSON.parse(r.result);if(!o||!o.perfil)throw new Error("x");
+if(!confirm("Substituir os dados atuais pelo backup?")){inp.value="";return;}
+localStorage.setItem("perfil",JSON.stringify(o.perfil));
+localStorage.setItem("feito",JSON.stringify(o.feito||{}));
+localStorage.setItem("extras",JSON.stringify(o.extras||[]));
+localStorage.setItem("cargas",JSON.stringify(o.cargas||{}));
+location.reload();}
+catch(e){alert("Arquivo de backup inválido.");inp.value="";}};
+r.readAsText(f);}
+
+/* ---------- Treino extra (livre, em qualquer dia) ---------- */
+var NOME_GRUPO={peito:"Peito",costas:"Costas",ombro:"Ombros",biceps:"Bíceps",triceps:"Tríceps",quadriceps:"Quadríceps",posterior:"Posterior e glúteos",panturrilha:"Panturrilha",abdomen:"Abdômen (core)"};
+var CARDIOS=["Caminhada ao ar livre","Corrida leve","Esteira caminhada inclinada","Bicicleta ergométrica","Elíptico"];
+var MOBILIDADE=[["Gato-camelo (quatro apoios)","Coluna"],["Alongamento de peitoral na porta","Peitoral e ombros"],["Alongamento de posterior de coxa sentado","Posterior de coxa"],["Afundo baixo para alongar o quadril","Flexores do quadril"],["Rotação de tronco deitado","Coluna e lombar"],["Alongamento de panturrilha na parede","Panturrilha"]];
+function salvarExtras(){localStorage.setItem("extras",JSON.stringify(EXTRAS));}
+function sobrepoe(a,b){return a.some(function(g){return b.indexOf(g)>=0;});}
+function montarExtra(tipo,sel,min){
+var f=fase(P.semana,P.obj),itens=[],grupos=[],titulo="";
+if(tipo==="cardio"){titulo="Cardio: "+sel;itens=[{nome:sel,musculo:"Cardio",series:1,reps:min+" min",desc:"-",video:true}];}
+else if(tipo==="mobilidade"){titulo="Mobilidade e alongamento";MOBILIDADE.forEach(function(m){itens.push({nome:m[0],musculo:m[1],series:2,reps:"30 s",desc:"-",video:true});});}
+else if(tipo==="treino"){var pl=gerar(P).plano,ix=pl[+sel]?+sel:0,g=pl[ix];titulo="Repetir: "+g.titulo;itens=g.itens.map(function(e){return{nome:e.nome,musculo:e.musculo,series:e.series,reps:e.reps,desc:e.desc,video:e.video,carga:e.carga};});grupos=DIVISAO[nDias()][ix][1];}
+else{var gr=sel||"peito";titulo="Extra: "+NOME_GRUPO[gr];grupos=[gr];
+itens.push({nome:"Aquecimento: esteira ou bicicleta leve",musculo:"Geral",series:1,reps:"8 min",desc:"-",video:false});
+EX[gr].forEach(function(e){var ab=(gr==="abdomen");itens.push({nome:e[0],musculo:e[1],series:ab?3:f.series,reps:ab?(e[0].indexOf("Prancha")>=0?"30-45 s":"15"):f.reps,desc:ab?"45 s":f.desc,video:true,carga:!ab});});}
+return{titulo:titulo,grupos:grupos,itens:itens};}
+function xAbrir(){
+document.getElementById("xForm").classList.remove("hidden");
+document.getElementById("xData").value=isoData(new Date());
+xAtualizar();}
+function xFechar(){document.getElementById("xForm").classList.add("hidden");}
+function xAtualizar(){
+var t=document.getElementById("xTipo").value,op="";
+if(t==="cardio"){CARDIOS.forEach(function(c){op+="<option>"+c+"</option>";});}
+else if(t==="treino"){gerar(P).plano.forEach(function(p,i){op+="<option value='"+i+"'>"+p.titulo+"</option>";});}
+else if(t==="grupo"){for(var g in NOME_GRUPO)op+="<option value='"+g+"'>"+NOME_GRUPO[g]+"</option>";}
+document.getElementById("xSel").innerHTML=op;
+document.getElementById("xSelBox").classList.toggle("hidden",t==="mobilidade");
+document.getElementById("xMinBox").classList.toggle("hidden",t!=="cardio");
+xAviso();}
+function xAviso(){
+var box=document.getElementById("xAviso"),t=document.getElementById("xTipo").value,s=document.getElementById("xSel").value;
+var data=document.getElementById("xData").value||isoData(new Date()),gr=montarExtra(t,s,30).grupos,msg=[];
+if(gr.length){
+var wd=dataDe(data).getDay();
+gerar(P).plano.forEach(function(p,i){var d=DIA_JS[p.dia],dist=Math.min((d-wd+7)%7,(wd-d+7)%7);if(dist<=1&&sobrepoe(gr,DIVISAO[nDias()][i][1]))msg.push("o treino de "+p.dia+" ("+p.titulo+")");});
+EXTRAS.forEach(function(x){var dd=Math.abs(Math.round((dataDe(x.data)-dataDe(data))/864e5));if(dd<=1&&x.grupos&&sobrepoe(gr,x.grupos))msg.push("o extra de "+dataBr(x.data)+" ("+x.titulo+")");});}
+box.innerHTML=msg.length?"⚠️ Esse extra usa os mesmos músculos de "+msg.join(", ")+", num intervalo de menos de 48 h. Considere outro grupo, cardio ou mobilidade, ou deixe para outro dia.":"";
+box.classList.toggle("hidden",!msg.length);}
+function xAdicionar(){
+var t=document.getElementById("xTipo").value,s=document.getElementById("xSel").value,min=+document.getElementById("xMin").value||30;
+var data=document.getElementById("xData").value||isoData(new Date());
+var x=montarExtra(t,s,min);x.id=Date.now();x.data=data;
+EXTRAS.push(x);salvarExtras();xFechar();desenhar();aba(data===isoData(new Date())?1:2);}
+function apagarExtra(id){
+if(!confirm("Remover este treino extra?"))return;
+EXTRAS=EXTRAS.filter(function(x){return x.id!==id;});salvarExtras();
+for(var k in FEITO){if(k.indexOf("x"+id+"_")===0)delete FEITO[k];}
+localStorage.setItem("feito",JSON.stringify(FEITO));desenhar();}
+function cartaoExtra(x){
+return "<div class='card'><span class='tag ex'>Treino extra · "+dataBr(x.data)+"</span><h3 style='margin-top:8px'>"+x.titulo+"</h3>"+tabela(x,"x"+x.id)+"<button class='btn sec' onclick='apagarExtra("+x.id+")'>Remover este extra</button></div>";}
+function desenharExtras(){
+var hoje=isoData(new Date()),seg=segundaDe(new Date()),ini=isoData(seg),fim=isoData(new Date(seg.getFullYear(),seg.getMonth(),seg.getDate()+6));
+var lista=EXTRAS.slice().sort(function(a,b){return a.data<b.data?-1:1;});
+var h="",s="";
+lista.forEach(function(x){
+if(x.data===hoje)h+=cartaoExtra(x);
+if(x.data>=ini&&x.data<=fim)s+=cartaoExtra(x);});
+document.getElementById("extrasHoje").innerHTML=h;
+if(s)document.getElementById("semanaBox").innerHTML+="<h2>Treinos extras desta semana</h2>"+s;}
+
+/* ---------- telas ---------- */
+function desenhar(){
+var g=gerar(P),hoje=new Date().getDay(),achou=null,ix=0,ck=chaveSemana();
+g.plano.forEach(function(t,i){if(DIA_JS[t.dia]===hoje){achou=t;ix=i;}});
+var hb=document.getElementById("hojeBox");
+if(!P.idade){hb.innerHTML="<h2>Bem-vindo! 👋</h2><p>Abra a aba <b>Perfil</b>, informe seus dados e os dias em que você treina, e toque em <b>Salvar e gerar treino</b>.</p>";}
+else if(achou){hb.innerHTML="<h2>Treino de hoje ("+achou.dia+", "+P.hora+")</h2><h3>"+achou.titulo+"</h3><span class='tag'>"+g.fase.nome+"</span><p><small>"+g.fase.carga+"</small></p>"+tabela(achou,"w"+ck+"_d"+ix);}
+else{hb.innerHTML="<h2>Hoje é dia de descanso 😴</h2><p>Seus treinos são: "+nomesDias(P).join(", ")+", às "+P.hora+". Descanse, hidrate-se e durma bem. Se quiser, adicione um treino extra abaixo.</p>";}
+var s="<div class='card'><span class='tag'>"+g.fase.nome+"</span><p><small>"+g.fase.carga+"</small></p></div>";
+g.plano.forEach(function(t,i){s+="<div class='card'><h2>"+t.dia+"</h2><h3>"+t.titulo+"</h3>"+tabela(t,"w"+ck+"_d"+i)+"</div>";});
+document.getElementById("semanaBox").innerHTML=s;
+desenharExtras();}
+function lembrete(){
+if("Notification" in window&&Notification.permission==="default")Notification.requestPermission();
+setInterval(function(){
+var d=new Date(),h=P.hora.split(":"),alvo=new Date();alvo.setHours(+h[0],+h[1]-30,0,0);
+var ehDia=P.diasSem.indexOf(d.getDay())>=0;
+if(ehDia&&d.getHours()===alvo.getHours()&&d.getMinutes()===alvo.getMinutes()&&localStorage.getItem("avisou")!==d.toDateString()){
+localStorage.setItem("avisou",d.toDateString());
+if("Notification" in window&&Notification.permission==="granted")new Notification("Treino em 30 minutos! 💪");else alert("Treino em 30 minutos! 💪");}},20000);}
+preencher();desenhar();lembrete();
+if(!P.idade)aba(3);
+document.addEventListener("visibilitychange",function(){if(!document.hidden)desenhar();});
+if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){});}
+</script>
+</body>
+</html>

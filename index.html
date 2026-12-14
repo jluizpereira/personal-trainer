@@ -372,6 +372,14 @@ ENV_ITENS[key]={t:t,data:data,titulo:titulo};
 if(!STRAVA)return "";
 if(ENVIADOS[key])return "<p class='env'><small>✅ Enviado ao Strava</small></p>";
 return "<button class='btn' style='background:#fc4c02' id='env_"+key+"' onclick=\"stravaEnviar('"+key+"')\">Enviar ao Strava</button><p><small id='envm_"+key+"'></small></p>";}
+function tipoStrava(t){
+var e=t.itens[0];
+if(t.itens.length===1&&e&&e.musculo==="Cardio"){
+var m=/([0-9]+) min/.exec(e.reps),min=m?+m[1]:30,n=e.nome;
+var tipo=/Corrida/.test(n)?"Run":/Bicicleta/.test(n)?"Ride":/El.ptico/.test(n)?"Elliptical":"Walk";
+return {tipo:tipo,min:min,cardio:true};}
+if(/^Mobilidade/.test(t.titulo))return {tipo:"Workout",min:20,cardio:false};
+return {tipo:"WeightTraining",min:60,cardio:false};}
 function descTreino(t){
 var feitos=t.itens.map(function(e,i){return {e:e,i:i};});
 return feitos.map(function(o){var hs=CARGAS[o.e.nome]||[],u=hs.length?hs[hs.length-1].kg:null;
@@ -383,7 +391,7 @@ if(!STRAVA.write){if(m)m.textContent="Falta a permissão de gravar. Em Perfil, d
 b.disabled=true;if(m)m.textContent="Enviando...";
 try{
 var tk=await stravaToken(),hr=(P.hora||"18:00");
-var corpo={name:String(it.titulo).replace(/<[^>]*>/g,""),sport_type:"WeightTraining",start_date_local:it.data+"T"+hr+":00",elapsed_time:(it.min||60)*60,description:descTreino(it.t)};
+var k2=tipoStrava(it.t),corpo={name:String(it.titulo).replace(/<[^>]*>/g,""),sport_type:k2.tipo,start_date_local:it.data+"T"+hr+":00",elapsed_time:k2.min*60,description:k2.cardio?"Enviado pelo Meu Personal Trainer":descTreino(it.t)};
 var r=await fetch(WORKER+"/atividade",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+tk},body:JSON.stringify(corpo)});
 var d=await r.json();
 if(!r.ok||!d.id)throw new Error(r.status===401||r.status===403?"perm":"http");

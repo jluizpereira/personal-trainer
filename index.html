@@ -292,7 +292,7 @@ EXTRAS=EXTRAS.filter(function(x){return x.id!==id;});salvarExtras();
 for(var k in FEITO){if(k.indexOf("x"+id+"_")===0)delete FEITO[k];}
 localStorage.setItem("feito",JSON.stringify(FEITO));desenhar();}
 function cartaoExtra(x){
-return "<div class='card'><span class='tag ex'>"+(x.stravaId?"Strava":"Treino extra")+" · "+dataBr(x.data)+"</span><h3 style='margin-top:8px'>"+x.titulo+"</h3>"+tabela(x,"x"+x.id)+"<button class='btn sec' onclick='apagarExtra("+x.id+")'>Remover este extra</button></div>";}
+return "<div class='card'><span class='tag ex'>"+(x.stravaId?"Strava":"Treino extra")+" · "+dataBr(x.data)+"</span><h3 style='margin-top:8px'>"+x.titulo+"</h3>"+tabela(x,"x"+x.id)+(x.stravaId?"":btnEnviar("x"+x.id,x,x.data,x.titulo))+"<button class='btn sec' onclick='apagarExtra("+x.id+")'>Remover este extra</button></div>";}
 function desenharExtras(){
 var hoje=isoData(new Date()),seg=segundaDe(new Date()),ini=isoData(seg),fim=isoData(new Date(seg.getFullYear(),seg.getMonth(),seg.getDate()+6));
 var lista=EXTRAS.slice().sort(function(a,b){return a.data<b.data?-1:1;});
@@ -309,17 +309,17 @@ var STRAVA=lerJSON("strava",null),STRAVA_IGN=lerJSON("stravaIgn",[]),sincronizan
 var TIPOS_STRAVA={Run:"Corrida",TrailRun:"Corrida na trilha",Walk:"Caminhada",Hike:"Trilha",Ride:"Bicicleta",VirtualRide:"Bicicleta virtual",WeightTraining:"Musculação",Workout:"Treino",Yoga:"Yoga",Swim:"Natação",Elliptical:"Elíptico",Crossfit:"Crossfit",Pilates:"Pilates"};
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];});}
 function stravaMsg(t){var e=document.getElementById("stravaMsg");if(e)e.textContent=t;}
-function stravaUI(){
+function stravaUI(){if(typeof desenhar==="function"&&P.idade)desenhar();
 var c=document.getElementById("stravaBox");
 c.innerHTML=STRAVA
 ?"<p>✅ Conectado ao Strava.</p><p id='stravaMsg'><small></small></p><button class='btn' onclick='stravaSync(true)'>Sincronizar agora</button><button class='btn sec' onclick='stravaDesconectar()'>Desconectar</button>"
 :"<p><small>Traz suas corridas, caminhadas e pedaladas do Strava como treino extra.</small></p><p id='stravaMsg'></p><button class='btn' style='background:#fc4c02' onclick='stravaConectar()'>Conectar ao Strava</button>";}
 function stravaConectar(){
-location.href="https://www.strava.com/oauth/authorize?client_id="+STRAVA_ID+"&response_type=code&approval_prompt=auto&scope=read,activity:read_all&redirect_uri="+encodeURIComponent(location.origin+location.pathname);}
+location.href="https://www.strava.com/oauth/authorize?client_id="+STRAVA_ID+"&response_type=code&approval_prompt=auto&scope=read,activity:read_all,activity:write&redirect_uri="+encodeURIComponent(location.origin+location.pathname);}
 function stravaDesconectar(){
 if(!confirm("Desconectar do Strava? As atividades já importadas continuam no app."))return;
 STRAVA=null;localStorage.removeItem("strava");stravaUI();}
-function stravaGuardar(d){STRAVA={access_token:d.access_token,refresh_token:d.refresh_token,expires_at:d.expires_at};localStorage.setItem("strava",JSON.stringify(STRAVA));}
+function stravaGuardar(d,w){STRAVA={access_token:d.access_token,refresh_token:d.refresh_token,expires_at:d.expires_at,write:w===undefined?!!(STRAVA&&STRAVA.write):w};localStorage.setItem("strava",JSON.stringify(STRAVA));}
 async function stravaRetorno(){
 var q=new URLSearchParams(location.search),code=q.get("code"),err=q.get("error");
 if(!code&&!err)return;
@@ -332,7 +332,7 @@ try{
 var r=await fetch(WORKER+"/token",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code:code})});
 var d=await r.json();
 if(!r.ok||!d.access_token)throw new Error("token");
-stravaGuardar(d);stravaUI();await stravaSync(true);
+stravaGuardar(d,(q.get("scope")||"").indexOf("activity:write")>=0);stravaUI();await stravaSync(true);
 }catch(e){stravaMsg("Não foi possível conectar. Tente de novo.");}}
 async function stravaToken(){
 if(!STRAVA)return null;
@@ -365,16 +365,44 @@ stravaMsg("Sincronizado às "+("0"+h.getHours()).slice(-2)+":"+("0"+h.getMinutes
 }catch(e){stravaMsg(e.message==="auth"?"Sessão expirada. Conecte de novo.":"Não foi possível sincronizar agora.");}
 sincronizando=false;}
 
+/* ---------- enviar ao Strava ---------- */
+var ENVIADOS=lerJSON("stravaEnv",{}),ENV_ITENS={};
+function btnEnviar(key,t,data,titulo){
+ENV_ITENS[key]={t:t,data:data,titulo:titulo};
+if(!STRAVA)return "";
+if(ENVIADOS[key])return "<p class='env'><small>✅ Enviado ao Strava</small></p>";
+return "<button class='btn' style='background:#fc4c02' id='env_"+key+"' onclick=\"stravaEnviar('"+key+"')\">Enviar ao Strava</button><p><small id='envm_"+key+"'></small></p>";}
+function descTreino(t){
+var feitos=t.itens.map(function(e,i){return {e:e,i:i};});
+return feitos.map(function(o){var hs=CARGAS[o.e.nome]||[],u=hs.length?hs[hs.length-1].kg:null;
+return "• "+o.e.nome+": "+o.e.series+"x"+o.e.reps+(o.e.carga&&u?" — "+u+" kg":"");}).join(String.fromCharCode(10))+String.fromCharCode(10,10)+"Enviado pelo Meu Personal Trainer";}
+async function stravaEnviar(key){
+var it=ENV_ITENS[key],b=document.getElementById("env_"+key),m=document.getElementById("envm_"+key);
+if(!it||!STRAVA||ENVIADOS[key])return;
+if(!STRAVA.write){if(m)m.textContent="Falta a permissão de gravar. Em Perfil, desconecte e conecte o Strava de novo.";return;}
+b.disabled=true;if(m)m.textContent="Enviando...";
+try{
+var tk=await stravaToken(),hr=(P.hora||"18:00");
+var corpo={name:String(it.titulo).replace(/<[^>]*>/g,""),sport_type:"WeightTraining",start_date_local:it.data+"T"+hr+":00",elapsed_time:(it.min||60)*60,description:descTreino(it.t)};
+var r=await fetch(WORKER+"/atividade",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+tk},body:JSON.stringify(corpo)});
+var d=await r.json();
+if(!r.ok||!d.id)throw new Error(r.status===401||r.status===403?"perm":"http");
+ENVIADOS[key]=d.id;localStorage.setItem("stravaEnv",JSON.stringify(ENVIADOS));
+STRAVA_IGN.push(d.id);localStorage.setItem("stravaIgn",JSON.stringify(STRAVA_IGN));
+desenhar();
+}catch(e){b.disabled=false;if(m)m.textContent=e.message==="perm"?"O Strava recusou. Desconecte e conecte de novo, aceitando gravar atividades.":(e.message==="auth"?"Sessão expirada. Conecte de novo.":"Não foi possível enviar agora.");}}
+function dataDoDia(dia){var h=new Date(),a=DIA_JS[dia],off=((a+6)%7)-((h.getDay()+6)%7);return isoData(new Date(h.getFullYear(),h.getMonth(),h.getDate()+off));}
+
 /* ---------- telas ---------- */
 function desenhar(){
 var g=gerar(P),hoje=new Date().getDay(),achou=null,ix=0,ck=chaveSemana();
 g.plano.forEach(function(t,i){if(DIA_JS[t.dia]===hoje){achou=t;ix=i;}});
 var hb=document.getElementById("hojeBox");
 if(!P.idade){hb.innerHTML="<h2>Bem-vindo! 👋</h2><p>Abra a aba <b>Perfil</b>, informe seus dados e os dias em que você treina, e toque em <b>Salvar e gerar treino</b>.</p>";}
-else if(achou){hb.innerHTML="<h2>Treino de hoje ("+achou.dia+", "+P.hora+")</h2><h3>"+achou.titulo+"</h3><span class='tag'>"+g.fase.nome+"</span><p><small>"+g.fase.carga+"</small></p>"+tabela(achou,"w"+ck+"_d"+ix);}
+else if(achou){hb.innerHTML="<h2>Treino de hoje ("+achou.dia+", "+P.hora+")</h2><h3>"+achou.titulo+"</h3><span class='tag'>"+g.fase.nome+"</span><p><small>"+g.fase.carga+"</small></p>"+tabela(achou,"w"+ck+"_d"+ix)+btnEnviar("w"+ck+"_d"+ix,achou,isoData(new Date()),achou.titulo);}
 else{hb.innerHTML="<h2>Hoje é dia de descanso 😴</h2><p>Seus treinos são: "+nomesDias(P).join(", ")+", às "+P.hora+". Descanse, hidrate-se e durma bem. Se quiser, adicione um treino extra abaixo.</p>";}
 var s="<div class='card'><span class='tag'>"+g.fase.nome+"</span><p><small>"+g.fase.carga+"</small></p></div>";
-g.plano.forEach(function(t,i){s+="<div class='card'><h2>"+t.dia+"</h2><h3>"+t.titulo+"</h3>"+tabela(t,"w"+ck+"_d"+i)+"</div>";});
+g.plano.forEach(function(t,i){s+="<div class='card'><h2>"+t.dia+"</h2><h3>"+t.titulo+"</h3>"+tabela(t,"w"+ck+"_d"+i)+(DIA_JS[t.dia]===hoje?"":btnEnviar("w"+ck+"_d"+i,t,dataDoDia(t.dia),t.titulo))+"</div>";});
 document.getElementById("semanaBox").innerHTML=s;
 desenharExtras();}
 function lembrete(){

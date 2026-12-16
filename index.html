@@ -36,8 +36,6 @@ td small{font-size:13px;color:#555}
 .hidden{display:none}
 .chk{width:26px;height:26px;padding:0}
 .vid{display:inline-block;margin-top:6px;padding:7px 10px;background:#e53935;color:#fff;border-radius:6px;font-size:13px;text-decoration:none;font-weight:bold}
-.kg{display:block;margin-top:6px;font-size:14px}
-.kgin{width:78px;padding:6px;font-size:16px;display:inline-block}
 .dias{display:flex;gap:6px;flex-wrap:wrap}
 .dias label{display:flex;align-items:center;gap:6px;font-weight:normal;margin:0;padding:8px 10px;border:1px solid #c5ccd3;border-radius:8px;background:#fff}
 .dias input{width:20px;height:20px;padding:0}
@@ -207,19 +205,9 @@ function tabela(t,key){
 var h="<table><tr><th></th><th>Exercício</th><th>Séries</th><th>Reps</th><th>Desc.</th></tr>";
 t.itens.forEach(function(e,i){var id=key+"_"+i,ok=FEITO[id]?"ok":"";
 var v=e.video?"<br><a class='vid' target='_blank' rel='noopener' href='"+linkVideo(e.nome)+"'>▶ Ver como fazer</a>":"";
-var c="";
-if(e.carga){var hs=CARGAS[e.nome]||[],u=hs.length?hs[hs.length-1]:null,a=hs.length>1?hs[hs.length-2]:null;
-c="<span class='kg'>Carga: <input class='kgin' type='number' inputmode='decimal' step='0.5' min='0' placeholder='kg' value='"+(u?u.kg:"")+"' data-n='"+encodeURIComponent(e.nome)+"' onchange='salvarCarga(this)'> kg"+(a?" <small>(antes "+a.kg+" kg)</small>":"")+"</span>";}
-h+="<tr class='"+ok+"'><td><input class='chk' type='checkbox' "+(FEITO[id]?"checked":"")+" onchange=\"marcar('"+id+"',this.checked)\"></td><td><b>"+e.nome+"</b><br><small>"+e.musculo+"</small>"+c+v+"</td><td>"+e.series+"</td><td>"+e.reps+"</td><td>"+e.desc+"</td></tr>";});
+h+="<tr class='"+ok+"'><td><input class='chk' type='checkbox' "+(FEITO[id]?"checked":"")+" onchange=\"marcar('"+id+"',this.checked)\"></td><td><b>"+e.nome+"</b><br><small>"+e.musculo+"</small>"+v+"</td><td>"+e.series+"</td><td>"+e.reps+"</td><td>"+e.desc+"</td></tr>";});
 return h+"</table>";}
 function marcar(id,v){if(v)FEITO[id]=1;else delete FEITO[id];localStorage.setItem("feito",JSON.stringify(FEITO));desenhar();}
-function salvarCarga(el){
-var nome=decodeURIComponent(el.getAttribute("data-n")),v=el.value;
-if(v===""||isNaN(+v))return;
-var hs=CARGAS[nome]||[],hoje=isoData(new Date());
-if(hs.length&&hs[hs.length-1].d===hoje)hs[hs.length-1].kg=+v;
-else if(!hs.length||hs[hs.length-1].kg!==+v)hs.push({kg:+v,d:hoje});
-CARGAS[nome]=hs.slice(-30);localStorage.setItem("cargas",JSON.stringify(CARGAS));}
 
 /* ---------- backup ---------- */
 function exportar(){
@@ -382,8 +370,8 @@ if(/^Mobilidade/.test(t.titulo))return {tipo:"Workout",min:20,cardio:false};
 return {tipo:"WeightTraining",min:60,cardio:false};}
 function descTreino(t){
 var feitos=t.itens.map(function(e,i){return {e:e,i:i};});
-return feitos.map(function(o){var hs=CARGAS[o.e.nome]||[],u=hs.length?hs[hs.length-1].kg:null;
-return "• "+o.e.nome+": "+o.e.series+"x"+o.e.reps+(o.e.carga&&u?" — "+u+" kg":"");}).join(String.fromCharCode(10))+String.fromCharCode(10,10)+"Enviado pelo Meu Personal Trainer";}
+return feitos.map(function(o){
+return "• "+o.e.nome+": "+o.e.series+"x"+o.e.reps;}).join(String.fromCharCode(10))+String.fromCharCode(10,10)+"Enviado pelo Meu Personal Trainer";}
 async function stravaEnviar(key){
 var it=ENV_ITENS[key],b=document.getElementById("env_"+key),m=document.getElementById("envm_"+key);
 if(!it||!STRAVA||ENVIADOS[key])return;

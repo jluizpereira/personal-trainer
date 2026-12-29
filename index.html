@@ -147,9 +147,9 @@ function chaveSemana(){return isoData(segundaDe(new Date()));}
 function fase(sem,obj){
 var c=((sem-1)%4)+1;
 if(c===4)return{nome:"Semana de recuperação (deload)",series:2,reps:"12",desc:"60 s",carga:"Use 60% da carga normal. Foco em técnica."};
-if(obj==="forca"){var r={1:[4,"6-8","90 s"],2:[4,"5-6","120 s"],3:[5,"4-5","150 s"]}[c];return{nome:"Semana "+c+" do ciclo (força)",series:r[0],reps:r[1],desc:r[2],carga:"Aumente 2 a 5% da carga em relação à semana anterior."};}
-if(obj==="emagrecer"){var e={1:[3,"15","45 s"],2:[3,"15-18","40 s"],3:[4,"12-15","30 s"]}[c];return{nome:"Semana "+c+" do ciclo (emagrecimento)",series:e[0],reps:e[1],desc:e[2],carga:"Carga moderada, sem chegar à falha. Termine com cardio."};}
-var m={1:[3,"10-12","60 s"],2:[4,"8-12","75 s"],3:[4,"6-10","90 s"]}[c];
+if(obj==="forca"){var r={1:[4,"6-8","60 s"],2:[4,"5-6","60 s"],3:[5,"4-5","60 s"]}[c];return{nome:"Semana "+c+" do ciclo (força)",series:r[0],reps:r[1],desc:r[2],carga:"Aumente 2 a 5% da carga em relação à semana anterior."};}
+if(obj==="emagrecer"){var e={1:[3,"15","60 s"],2:[3,"15-18","60 s"],3:[4,"12-15","60 s"]}[c];return{nome:"Semana "+c+" do ciclo (emagrecimento)",series:e[0],reps:e[1],desc:e[2],carga:"Carga moderada, sem chegar à falha. Termine com cardio."};}
+var m={1:[3,"10-12","60 s"],2:[4,"8-12","60 s"],3:[4,"6-10","60 s"]}[c];
 return{nome:"Semana "+c+" do ciclo (massa e força)",series:m[0],reps:m[1],desc:m[2],carga:"Quando fizer o máximo de repetições em todas as séries, suba a carga em 2 a 5%."};}
 function gerar(p){
 var dias=DIVISAO[p.diasSem.length],nomes=nomesDias(p),f=fase(p.semana,p.obj),plano=[],variante=(p.semana-1)%2;
@@ -161,7 +161,7 @@ for(var k=0;k<grupos.length;k++){var g0=grupos[k];if(g0!=="abdomen"&&ja[g0]<EX[g
 grupos.forEach(function(g){
 var op=EX[g],n=cont[g]||0,idx=(n+variante)%op.length;cont[g]=n+1;
 var e=op[idx],ab=(g==="abdomen");
-lista.push({nome:e[0],musculo:e[1],series:ab?3:f.series,reps:ab?(e[0].indexOf("Prancha")>=0?"30-45 s":"15"):f.reps,desc:ab?"45 s":f.desc,video:true,carga:!ab});});
+lista.push({nome:e[0],musculo:e[1],series:ab?3:f.series,reps:ab?(e[0].indexOf("Prancha")>=0?"30-45 s":"15"):f.reps,desc:ab?"60 s":f.desc,video:true,carga:!ab});});
 lista.unshift({nome:"Aquecimento: esteira ou bicicleta leve",musculo:"Geral",series:1,reps:"8 min",desc:"-",video:false});
 if(p.obj==="emagrecer")lista.push({nome:EX.cardio[(i+variante)%3][0],musculo:"Cardio",series:1,reps:"20 min",desc:"-",video:true});
 plano.push({dia:nomes[i],titulo:dias[i][0],itens:lista});}
@@ -242,7 +242,7 @@ else if(tipo==="mobilidade"){titulo="Mobilidade e alongamento";MOBILIDADE.forEac
 else if(tipo==="treino"){var pl=gerar(P).plano,ix=pl[+sel]?+sel:0,g=pl[ix];titulo="Repetir: "+g.titulo;itens=g.itens.map(function(e){return{nome:e.nome,musculo:e.musculo,series:e.series,reps:e.reps,desc:e.desc,video:e.video,carga:e.carga};});grupos=DIVISAO[nDias()][ix][1];}
 else{var gr=sel||"peito";titulo="Extra: "+NOME_GRUPO[gr];grupos=[gr];
 itens.push({nome:"Aquecimento: esteira ou bicicleta leve",musculo:"Geral",series:1,reps:"8 min",desc:"-",video:false});
-EX[gr].forEach(function(e){var ab=(gr==="abdomen");itens.push({nome:e[0],musculo:e[1],series:ab?3:f.series,reps:ab?(e[0].indexOf("Prancha")>=0?"30-45 s":"15"):f.reps,desc:ab?"45 s":f.desc,video:true,carga:!ab});});}
+EX[gr].forEach(function(e){var ab=(gr==="abdomen");itens.push({nome:e[0],musculo:e[1],series:ab?3:f.series,reps:ab?(e[0].indexOf("Prancha")>=0?"30-45 s":"15"):f.reps,desc:ab?"60 s":f.desc,video:true,carga:!ab});});}
 return{titulo:titulo,grupos:grupos,itens:itens};}
 function xAbrir(){
 document.getElementById("xForm").classList.remove("hidden");

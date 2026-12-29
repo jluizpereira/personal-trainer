@@ -39,6 +39,11 @@ td small{font-size:13px;color:#555}
 .dias{display:flex;gap:6px;flex-wrap:wrap}
 .dias label{display:flex;align-items:center;gap:6px;font-weight:normal;margin:0;padding:8px 10px;border:1px solid #c5ccd3;border-radius:8px;background:#fff}
 .dias input{width:20px;height:20px;padding:0}
+body{padding-bottom:90px}
+#crono{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;align-items:center;justify-content:center;gap:10px;padding:10px;background:#fff;border-top:1px solid #d0d7de}
+#crono b{font-size:34px;min-width:64px;text-align:center}
+#crono button{width:auto;margin:0;padding:13px 18px}
+#crono.fim{background:#dafbe1}
 </style>
 </head>
 <body>
@@ -111,6 +116,7 @@ td small{font-size:13px;color:#555}
 <div class="aviso">Antes de começar, converse com seu médico e faça uma avaliação física, principalmente se tiver mais de 50 anos. Pare o exercício se sentir dor no peito, tontura ou falta de ar.</div>
 </section>
 </main>
+<div id="crono"><span>Descanso</span><b id="cTempo">60</b><button class="btn" id="cBtn" onclick="cronoBotao()">Iniciar</button><button class="btn sec" onclick="cronoZerar()">Zerar</button></div>
 <script>
 var EX={
 peito:[["Supino reto com halteres","Peitoral"],["Supino inclinado na máquina","Peitoral superior"],["Crucifixo na máquina (peck deck)","Peitoral"],["Flexão de braços (apoio no banco)","Peitoral e tríceps"]],
@@ -409,6 +415,21 @@ var ehDia=P.diasSem.indexOf(d.getDay())>=0;
 if(ehDia&&d.getHours()===alvo.getHours()&&d.getMinutes()===alvo.getMinutes()&&localStorage.getItem("avisou")!==d.toDateString()){
 localStorage.setItem("avisou",d.toDateString());
 if("Notification" in window&&Notification.permission==="granted")new Notification("Treino em 30 minutos! 💪");else alert("Treino em 30 minutos! 💪");}},20000);}
+/* cronômetro de descanso: conta pelo relógio, para não atrasar com a tela apagada */
+var CRONO_SEG=60,cFimEm=0,cRelogio=null,cAudio=null;
+function cronoMostrar(seg,botao){document.getElementById("cTempo").textContent=seg;document.getElementById("cBtn").textContent=botao;}
+function cronoZerar(){clearInterval(cRelogio);cRelogio=null;document.getElementById("crono").classList.remove("fim");cronoMostrar(CRONO_SEG,"Iniciar");}
+function cronoBotao(){
+if(cRelogio){cronoZerar();return;}
+cronoZerar();
+try{cAudio=cAudio||new (window.AudioContext||window.webkitAudioContext)();cAudio.resume();}catch(e){}
+cFimEm=Date.now()+CRONO_SEG*1000;cronoMostrar(CRONO_SEG,"Parar");cRelogio=setInterval(cronoPasso,250);}
+function cronoPasso(){
+var r=Math.ceil((cFimEm-Date.now())/1000);
+if(r>0){cronoMostrar(r,"Parar");return;}
+clearInterval(cRelogio);cRelogio=null;cronoMostrar(0,"Iniciar");document.getElementById("crono").classList.add("fim");
+if(navigator.vibrate)navigator.vibrate([400,200,400]);
+if(cAudio)try{var o=cAudio.createOscillator();o.frequency.value=880;o.connect(cAudio.destination);o.start();o.stop(cAudio.currentTime+0.8);}catch(e){}}
 preencher();desenhar();lembrete();
 if(!P.idade)aba(3);
 stravaUI();

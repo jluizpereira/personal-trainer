@@ -1,4 +1,4 @@
-var V="personal-trainer-v9";
+var V="personal-trainer-v10";
 var ARQ=["./","index.html","manifest.json","icon-192.png","icon-512.png"];
 self.addEventListener("install",function(e){
 e.waitUntil(caches.open(V).then(function(c){return c.addAll(ARQ);}));

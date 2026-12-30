@@ -90,6 +90,11 @@ body{padding-bottom:90px}
 <option value="forca">Ganhar força</option>
 <option value="emagrecer">Emagrecer</option>
 </select>
+<label>Tipo de planilha</label>
+<select id="tipo">
+<option value="divisao">Por grupos musculares (um grupo por dia)</option>
+<option value="corpo">Corpo inteiro (superiores e inferiores em cada dia)</option>
+</select>
 <label>Dias de treino (escolha de 3 a 5)</label>
 <div class="dias">
 <label><input type="checkbox" id="d1">Seg</label><label><input type="checkbox" id="d2">Ter</label><label><input type="checkbox" id="d3">Qua</label><label><input type="checkbox" id="d4">Qui</label><label><input type="checkbox" id="d5">Sex</label><label><input type="checkbox" id="d6">Sáb</label><label><input type="checkbox" id="d0">Dom</label>
@@ -133,6 +138,12 @@ var DIVISAO={
 3:[["Treino A: Peito, Ombro e Tríceps",["peito","peito","ombro","ombro","triceps","triceps","abdomen"]],["Treino B: Costas, Bíceps e Posterior",["costas","costas","costas","biceps","biceps","posterior","abdomen"]],["Treino C: Pernas completas",["quadriceps","quadriceps","quadriceps","posterior","posterior","panturrilha","abdomen"]]],
 4:[["Treino A: Peito e Tríceps",["peito","peito","peito","triceps","triceps","abdomen"]],["Treino B: Costas e Bíceps",["costas","costas","costas","biceps","biceps","abdomen"]],["Treino C: Pernas (quadríceps e panturrilha)",["quadriceps","quadriceps","quadriceps","quadriceps","panturrilha","panturrilha"]],["Treino D: Ombros, Posterior e Core",["ombro","ombro","ombro","posterior","posterior","abdomen"]]],
 5:[["Treino A: Peito",["peito","peito","peito","peito","abdomen"]],["Treino B: Costas",["costas","costas","costas","costas","abdomen"]],["Treino C: Pernas",["quadriceps","quadriceps","posterior","posterior","panturrilha"]],["Treino D: Ombros",["ombro","ombro","ombro","ombro","abdomen"]],["Treino E: Braços",["biceps","biceps","triceps","triceps","abdomen"]]]};
+/* planilha corpo inteiro: [exercício, músculo, grupo, repetições fixas do abdômen] */
+var CORPO=[
+["Treino A: Corpo inteiro (posterior, costas e peito)",[["Stiff com halteres","Posterior e glúteos","posterior"],["Puxada frontal na polia","Dorsais","costas"],["Cadeira extensora","Quadríceps","quadriceps"],["Supino inclinado na máquina","Peitoral superior","peito"],["Elevação lateral com halteres","Deltoide lateral","ombro"],["Rosca direta com barra W","Bíceps","biceps"],["Abdominal na máquina","Abdômen","abdomen","15"]]],
+["Treino B: Corpo inteiro (pernas, peito e costas)",[["Leg press 45°","Quadríceps e glúteos","quadriceps"],["Supino reto com halteres","Peitoral","peito"],["Remada baixa sentada","Dorsais e romboides","costas"],["Agachamento goblet com halter","Quadríceps e glúteos","quadriceps"],["Desenvolvimento com halteres sentado","Deltoides","ombro"],["Mesa flexora","Posterior de coxa","posterior"],["Prancha abdominal","Core","abdomen","30-45 s"]]],
+["Treino C: Corpo inteiro leve (glúteos, peito e braços)",[["Elevação pélvica","Glúteos","posterior"],["Pulldown com corda","Dorsais","costas"],["Panturrilha em pé na máquina","Panturrilha","panturrilha"],["Crucifixo na máquina (peck deck)","Peitoral","peito"],["Crucifixo invertido na máquina","Deltoide posterior","ombro"],["Tríceps na polia com corda","Tríceps","triceps"],["Elevação de pernas deitado","Abdômen inferior","abdomen","15"]]],
+["Treino D: Corpo inteiro (agachamento, costas e braços)",[["Agachamento no Smith ou livre leve","Quadríceps e glúteos","quadriceps"],["Remada máquina articulada","Dorsais","costas"],["Cadeira flexora","Posterior de coxa","posterior"],["Supino reto na máquina","Peitoral","peito"],["Rosca martelo com halteres","Bíceps e antebraço","biceps"],["Panturrilha sentado","Sóleo","panturrilha"],["Prancha lateral (cada lado)","Core","abdomen","20-30 s"]]]];
 var NOME_DOW=["Domingo","Segunda","Terça","Quarta","Quinta","Sexta","Sábado"];
 var ORDEM=[1,2,3,4,5,6,0];
 var DIAS_PADRAO={3:[1,3,5],4:[2,3,4,5],5:[1,2,3,4,5]};
@@ -159,6 +170,15 @@ var m={1:[3,"10-12","60 s"],2:[4,"8-12","60 s"],3:[4,"6-10","60 s"]}[c];
 return{nome:"Semana "+c+" do ciclo (massa e força)",series:m[0],reps:m[1],desc:m[2],carga:"Quando fizer o máximo de repetições em todas as séries, suba a carga em 2 a 5%."};}
 function gerar(p){
 var dias=DIVISAO[p.diasSem.length],nomes=nomesDias(p),f=fase(p.semana,p.obj),plano=[],variante=(p.semana-1)%2;
+if(p.tipo==="corpo"){
+nomes.forEach(function(dia,i){
+var t=CORPO[i%CORPO.length],grupos=[],lista=t[1].map(function(e){
+var ab=(e[2]==="abdomen");if(grupos.indexOf(e[2])<0)grupos.push(e[2]);
+return{nome:e[0],musculo:e[1],series:ab?3:f.series,reps:ab?e[3]:f.reps,desc:"60 s",video:true,carga:!ab};});
+lista.unshift({nome:"Aquecimento: esteira ou bicicleta leve",musculo:"Geral",series:1,reps:"5-10 min",desc:"-",video:false});
+if(p.obj==="emagrecer")lista.push({nome:EX.cardio[(i+variante)%3][0],musculo:"Cardio",series:1,reps:"20 min",desc:"-",video:true});
+plano.push({dia:dia,titulo:t[0],grupos:grupos,itens:lista});});
+return{fase:f,plano:plano};}
 for(var i=0;i<dias.length;i++){
 var cont={},lista=[],grupos=dias[i][1].slice();
 if(p.horas>=1.5){
@@ -170,14 +190,14 @@ var e=op[idx],ab=(g==="abdomen");
 lista.push({nome:e[0],musculo:e[1],series:ab?3:f.series,reps:ab?(e[0].indexOf("Prancha")>=0?"30-45 s":"15"):f.reps,desc:ab?"60 s":f.desc,video:true,carga:!ab});});
 lista.unshift({nome:"Aquecimento: esteira ou bicicleta leve",musculo:"Geral",series:1,reps:"8 min",desc:"-",video:false});
 if(p.obj==="emagrecer")lista.push({nome:EX.cardio[(i+variante)%3][0],musculo:"Cardio",series:1,reps:"20 min",desc:"-",video:true});
-plano.push({dia:nomes[i],titulo:dias[i][0],itens:lista});}
+plano.push({dia:nomes[i],titulo:dias[i][0],grupos:dias[i][1],itens:lista});}
 return{fase:f,plano:plano};}
 
 /* ---------- dados ---------- */
 function lerJSON(k,pad){try{var v=JSON.parse(localStorage.getItem(k));return v==null?pad:v;}catch(e){return pad;}}
 var P=lerJSON("perfil",{});
 (function(){
-var pad={idade:null,altura:null,peso:null,obj:"forca_massa",horas:1,hora:"10:00",inicio:isoData(segundaDe(new Date()))};
+var pad={idade:null,altura:null,peso:null,obj:"forca_massa",tipo:"divisao",horas:1,hora:"10:00",inicio:isoData(segundaDe(new Date()))};
 for(var k in pad){if(P[k]===undefined)P[k]=pad[k];}
 if(!P.diasSem||P.diasSem.length<3||P.diasSem.length>5)P.diasSem=DIAS_PADRAO[P.dias&&DIAS_PADRAO[P.dias]?P.dias:4].slice();
 delete P.dias;delete P.semana;
@@ -191,7 +211,7 @@ var dias=ORDEM.filter(function(d){return document.getElementById("d"+d).checked;
 if(dias.length<3||dias.length>5){alert("Escolha de 3 a 5 dias de treino.");return;}
 function num(id){var v=document.getElementById(id).value;return v===""?null:+v;}
 P.idade=num("idade");P.altura=num("altura");P.peso=num("peso");
-P.obj=document.getElementById("obj").value;P.diasSem=dias;P.horas=+document.getElementById("horas").value||1;
+P.obj=document.getElementById("obj").value;P.tipo=document.getElementById("tipo").value;P.diasSem=dias;P.horas=+document.getElementById("horas").value||1;
 P.hora=document.getElementById("hora").value||"10:00";
 var s=Math.max(1,Math.min(12,+document.getElementById("semana").value||1));
 if(s!==semanaAtual()){var seg=segundaDe(new Date());P.inicio=isoData(new Date(seg.getFullYear(),seg.getMonth(),seg.getDate()-(s-1)*7));}
@@ -203,6 +223,7 @@ function preencher(){
 ["idade","altura","peso","horas","hora"].forEach(function(k){document.getElementById(k).value=P[k]==null?"":P[k];});
 document.getElementById("semana").value=P.semana;
 document.getElementById("obj").value=P.obj;
+document.getElementById("tipo").value=P.tipo;
 ORDEM.forEach(function(d){document.getElementById("d"+d).checked=P.diasSem.indexOf(d)>=0;});
 document.getElementById("imc").innerHTML=(P.peso&&P.altura)?"IMC atual: <b>"+(P.peso/(P.altura*P.altura)).toFixed(1)+"</b>":"";}
 function aba(n){for(var i=1;i<=3;i++){document.getElementById("a"+i).classList.toggle("hidden",i!==n);document.getElementById("n"+i).classList.toggle("on",i===n);}}
@@ -245,7 +266,7 @@ function montarExtra(tipo,sel,min){
 var f=fase(P.semana,P.obj),itens=[],grupos=[],titulo="";
 if(tipo==="cardio"){titulo="Cardio: "+sel;itens=[{nome:sel,musculo:"Cardio",series:1,reps:min+" min",desc:"-",video:true}];}
 else if(tipo==="mobilidade"){titulo="Mobilidade e alongamento";MOBILIDADE.forEach(function(m){itens.push({nome:m[0],musculo:m[1],series:2,reps:"30 s",desc:"-",video:true});});}
-else if(tipo==="treino"){var pl=gerar(P).plano,ix=pl[+sel]?+sel:0,g=pl[ix];titulo="Repetir: "+g.titulo;itens=g.itens.map(function(e){return{nome:e.nome,musculo:e.musculo,series:e.series,reps:e.reps,desc:e.desc,video:e.video,carga:e.carga};});grupos=DIVISAO[nDias()][ix][1];}
+else if(tipo==="treino"){var pl=gerar(P).plano,ix=pl[+sel]?+sel:0,g=pl[ix];titulo="Repetir: "+g.titulo;itens=g.itens.map(function(e){return{nome:e.nome,musculo:e.musculo,series:e.series,reps:e.reps,desc:e.desc,video:e.video,carga:e.carga};});grupos=g.grupos;}
 else{var gr=sel||"peito";titulo="Extra: "+NOME_GRUPO[gr];grupos=[gr];
 itens.push({nome:"Aquecimento: esteira ou bicicleta leve",musculo:"Geral",series:1,reps:"8 min",desc:"-",video:false});
 EX[gr].forEach(function(e){var ab=(gr==="abdomen");itens.push({nome:e[0],musculo:e[1],series:ab?3:f.series,reps:ab?(e[0].indexOf("Prancha")>=0?"30-45 s":"15"):f.reps,desc:ab?"60 s":f.desc,video:true,carga:!ab});});}
@@ -269,7 +290,7 @@ var box=document.getElementById("xAviso"),t=document.getElementById("xTipo").val
 var data=document.getElementById("xData").value||isoData(new Date()),gr=montarExtra(t,s,30).grupos,msg=[];
 if(gr.length){
 var wd=dataDe(data).getDay();
-gerar(P).plano.forEach(function(p,i){var d=DIA_JS[p.dia],dist=Math.min((d-wd+7)%7,(wd-d+7)%7);if(dist<=1&&sobrepoe(gr,DIVISAO[nDias()][i][1]))msg.push("o treino de "+p.dia+" ("+p.titulo+")");});
+gerar(P).plano.forEach(function(p,i){var d=DIA_JS[p.dia],dist=Math.min((d-wd+7)%7,(wd-d+7)%7);if(dist<=1&&sobrepoe(gr,p.grupos))msg.push("o treino de "+p.dia+" ("+p.titulo+")");});
 EXTRAS.forEach(function(x){var dd=Math.abs(Math.round((dataDe(x.data)-dataDe(data))/864e5));if(dd<=1&&x.grupos&&sobrepoe(gr,x.grupos))msg.push("o extra de "+dataBr(x.data)+" ("+x.titulo+")");});}
 box.innerHTML=msg.length?"⚠️ Esse extra usa os mesmos músculos de "+msg.join(", ")+", num intervalo de menos de 48 h. Considere outro grupo, cardio ou mobilidade, ou deixe para outro dia.":"";
 box.classList.toggle("hidden",!msg.length);}
@@ -397,14 +418,14 @@ function dataDoDia(dia){var h=new Date(),a=DIA_JS[dia],off=((a+6)%7)-((h.getDay(
 
 /* ---------- telas ---------- */
 function desenhar(){
-var g=gerar(P),hoje=new Date().getDay(),achou=null,ix=0,ck=chaveSemana();
+var g=gerar(P),hoje=new Date().getDay(),achou=null,ix=0,ck=chaveSemana(),suf=P.tipo==="corpo"?"_c":"_d";
 g.plano.forEach(function(t,i){if(DIA_JS[t.dia]===hoje){achou=t;ix=i;}});
 var hb=document.getElementById("hojeBox");
 if(!P.idade){hb.innerHTML="<h2>Bem-vindo! 👋</h2><p>Abra a aba <b>Perfil</b>, informe seus dados e os dias em que você treina, e toque em <b>Salvar e gerar treino</b>.</p>";}
-else if(achou){hb.innerHTML="<h2>Treino de hoje ("+achou.dia+", "+P.hora+")</h2><h3>"+achou.titulo+"</h3><span class='tag'>"+g.fase.nome+"</span><p><small>"+g.fase.carga+"</small></p>"+tabela(achou,"w"+ck+"_d"+ix)+btnEnviar("w"+ck+"_d"+ix,achou,isoData(new Date()),achou.titulo);}
+else if(achou){hb.innerHTML="<h2>Treino de hoje ("+achou.dia+", "+P.hora+")</h2><h3>"+achou.titulo+"</h3><span class='tag'>"+g.fase.nome+"</span><p><small>"+g.fase.carga+"</small></p>"+tabela(achou,"w"+ck+suf+ix)+btnEnviar("w"+ck+suf+ix,achou,isoData(new Date()),achou.titulo);}
 else{hb.innerHTML="<h2>Hoje é dia de descanso 😴</h2><p>Seus treinos são: "+nomesDias(P).join(", ")+", às "+P.hora+". Descanse, hidrate-se e durma bem. Se quiser, adicione um treino extra abaixo.</p>";}
 var s="<div class='card'><span class='tag'>"+g.fase.nome+"</span><p><small>"+g.fase.carga+"</small></p></div>";
-g.plano.forEach(function(t,i){s+="<div class='card'><h2>"+t.dia+"</h2><h3>"+t.titulo+"</h3>"+tabela(t,"w"+ck+"_d"+i)+(DIA_JS[t.dia]===hoje?"":btnEnviar("w"+ck+"_d"+i,t,dataDoDia(t.dia),t.titulo))+"</div>";});
+g.plano.forEach(function(t,i){s+="<div class='card'><h2>"+t.dia+"</h2><h3>"+t.titulo+"</h3>"+tabela(t,"w"+ck+suf+i)+(DIA_JS[t.dia]===hoje?"":btnEnviar("w"+ck+suf+i,t,dataDoDia(t.dia),t.titulo))+"</div>";});
 document.getElementById("semanaBox").innerHTML=s;
 desenharExtras();}
 function lembrete(){
